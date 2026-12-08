@@ -36,3 +36,14 @@ def test_inyeccion_reemplaza_marcadores():
 def test_plantilla_tiene_marcadores():
     t = (cfg.ROOT / "src" / "plantilla_dashboard.html").read_text(encoding="utf-8") if hasattr(cfg, "ROOT") else open("src/plantilla_dashboard.html", encoding="utf-8").read()
     assert "/*DATOS_START*/" in t and "/*DATOS_END*/" in t
+
+
+def test_top_por_monto_dentro_de_cada_grupo(scored):
+    datos = construir_datos(scored)
+    top = pd.DataFrame(datos["top"])
+    for (r, c, k), g in scored.groupby(["region", "canal_compra", "riesgo_abandono"]):
+        esperado = g["monto_total_acumulado"].nlargest(min(20, len(g))).min()
+        sel = top[(top.r == r) & (top.c == c) & (top.k == k)]
+        assert sel["m"].max() == g["monto_total_acumulado"].max()
+        assert (sel["m"] >= esperado).sum() >= min(20, len(g))
+    assert {"rcl", "m", "p"} <= set(top.columns)
