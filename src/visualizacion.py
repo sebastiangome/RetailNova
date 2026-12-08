@@ -50,13 +50,11 @@ def construir_datos(scored: pd.DataFrame, umbral: float | None = None, modelo: d
                                            muestra["riesgo_abandono"], muestra["region"],
                                            muestra["canal_compra"])]
 
-    # Por cada región × canal × riesgo, los clientes de mayor monto acumulado: la unión contiene
-    # siempre el top 20 global por monto de cualquier combinación de filtros.
-    top = (d.sort_values(["monto_total_acumulado", "prob_abandono"], ascending=False)
+    top = (d.sort_values("monto_total_acumulado", ascending=False)
              .groupby(claves, sort=False).head(TOP_POR_GRUPO))
     top_json = [{"id": t.id_cliente, "r": t.region, "c": t.canal_compra, "k": t.riesgo_abandono,
                  "p": round(float(t.prob_abandono), 4), "m": float(t.monto_total_acumulado),
-                 "rec": int(t.recencia_dias), "rcl": int(t.reclamos)} for t in top.itertuples()]
+                 "rcl": int(t.reclamos)} for t in top.itertuples()]
 
     return {
         "meta": {
