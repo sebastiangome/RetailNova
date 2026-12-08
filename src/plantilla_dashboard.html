@@ -39,16 +39,10 @@ td{padding:7px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;fon
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;color:#fff}
 .badge.Alto{background:var(--alto)}.badge.Medio{background:#8A5A00}.badge.Bajo{background:#1F7A54}
 .ok{color:#1F7A54;font-weight:700}.no{color:var(--alto);font-weight:700}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
-.tile{background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tile b{display:block;font-size:24px;color:var(--navy);line-height:1.1}.tile span{font-size:11.5px;color:var(--sub)}
-.prog{height:9px;background:#E8E4D6;border-radius:9px;overflow:hidden;margin:0 0 14px}.prog span{display:block;height:100%;background:var(--navy)}
-.dv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.dv div{background:var(--cream);border:1px solid var(--line);border-left:6px solid var(--orange);border-radius:10px;padding:10px 12px;font-size:12.5px}.dv b{color:var(--navy)}.dv small{display:block;color:var(--sub);margin-top:4px}
 .shap .fila{grid-template-columns:150px 1fr 54px}.shap .track{height:14px}
-.est-Completado{color:#1F7A54;font-weight:700}.est-En-proceso{color:#8A5A00;font-weight:700}.est-Pendiente{color:var(--sub);font-weight:700}
 .vacio{color:var(--sub);font-size:13px;padding:14px 0;text-align:center}
 footer{font-size:11px;color:var(--sub);margin-top:6px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:1000px){.kpis,.tiles{grid-template-columns:repeat(2,1fr)}.grid2,.dv{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.meta{text-align:left}}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.meta{text-align:left}}
 @media(max-width:640px){.shell{padding:16px 14px}h1{font-size:25px}.fila{grid-template-columns:84px 1fr 86px}.filtros .nota{margin-left:0}.kpi .v{font-size:27px}}
 @media print{body{background:#fff}.filtros{display:none}}
 </style></head><body><div class="shell" id="app">
@@ -79,7 +73,6 @@ footer{font-size:11px;color:var(--sub);margin-top:6px;display:flex;justify-conte
 <div class="panel" id="pm"></div>
 <div class="panel"><div id="pr"></div><div class="shap" id="ps"></div></div>
 </section>
-<section class="panel" id="seg"></section>
 <footer><span>Fuente: retailnova_clientes_12m_scored.csv · lectura local en el navegador, sin envío de datos.</span><span>Las probabilidades no están calibradas como riesgo real; los resultados provienen de un escenario sintético.</span></footer>
 </div>
 <script>
@@ -176,18 +169,7 @@ function panelRegional(){
   const s=D.shap;
   $('ps').innerHTML=s?'<p class="q" style="margin-top:14px">Variables que más empujan el riesgo (SHAP, impacto medio absoluto)</p>'+(function(){const mx=Math.max(...s.map(v=>v.impacto_medio_abs));return s.map(v=>'<div class="fila"><div class="lab" style="text-align:left">'+esc(v.variable)+'</div><div class="track"><i style="width:'+(v.impacto_medio_abs/mx*100)+'%;background:#14213D"></i></div><div class="num">'+dec(v.impacto_medio_abs,2)+'</div></div>').join('');})():'';
 }
-function seguimiento(){
-  const s=D.seguimiento;
-  if(!s){$('seg').innerHTML='<h2>Seguimiento del proyecto</h2><p class="vacio">Sin archivo de seguimiento.</p>';return;}
-  const r=s.resumen;
-  $('seg').innerHTML='<h2>Gestión y control del proyecto</h2><p class="q">'+esc(s.curso)+' · corte '+esc(s.fecha_corte)+'. Tareas del WBS: planificado vs. ejecutado.</p>'+
-   '<div class="tiles"><div class="tile"><b>'+r.total+'</b><span>tareas planificadas</span></div><div class="tile"><b>'+r.completadas+'</b><span>completadas ('+dec(r.avance_pct,0)+' %)</span></div><div class="tile"><b>'+r.en_proceso+'</b><span>en proceso</span></div><div class="tile"><b>'+r.desviaciones+'</b><span>desviaciones registradas</span></div></div>'+
-   '<div class="prog"><span style="width:'+r.avance_pct+'%"></span></div>'+
-   '<div class="tablewrap"><table><tr><th>ID</th><th>Tarea</th><th>Responsable</th><th>Planificado</th><th>Ejecutado</th><th>Estado</th><th>Evidencia</th></tr>'+
-   s.tareas.map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.titulo)+'</td><td>'+esc(t.responsable)+'</td><td>'+esc(t.planificado)+'</td><td>'+esc(t.ejecutado)+'</td><td class="est-'+esc(t.estado).replace(' ','-')+'">'+esc(t.estado)+'</td><td>'+esc(t.evidencia||'')+'</td></tr>').join('')+'</table></div>'+
-   '<div class="dv">'+(s.desviaciones||[]).map(d=>'<div><b>'+esc(d.id)+' · '+esc(d.tipo)+'</b><br>'+esc(d.descripcion)+'<small><b>Acción:</b> '+esc(d.accion)+'</small></div>').join('')+'</div>';
-}
 function render(){kpis();barrasRiesgo();barrasRegion();histograma();dispersion();tabla();}
-render();panelModelo();panelRegional();seguimiento();
+render();panelModelo();panelRegional();
 })();
 </script></body></html>

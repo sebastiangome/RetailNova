@@ -14,7 +14,6 @@ import numpy as np
 import pandas as pd
 
 from src import config as cfg
-from src.seguimiento import cargar_seguimiento
 
 PLANTILLA = Path(__file__).resolve().parent / "plantilla_dashboard.html"
 MARCA = ("/*DATOS_START*/", "/*DATOS_END*/")
@@ -25,7 +24,7 @@ N_DISPERSION = 2500
 
 def construir_datos(scored: pd.DataFrame, umbral: float | None = None, modelo: dict | None = None,
                     regional: list | None = None, shap: list | None = None,
-                    seguimiento: dict | None = None, semilla: int = cfg.SEMILLA) -> dict:
+                    semilla: int = cfg.SEMILLA) -> dict:
     """Agrega los datos que consume el dashboard. No incluye la tabla completa de clientes."""
     faltan = set(cfg.COLUMNAS_EXPORTACION) - set(scored.columns)
     if faltan:
@@ -75,7 +74,6 @@ def construir_datos(scored: pd.DataFrame, umbral: float | None = None, modelo: d
         "modelo": modelo,
         "regional": regional,
         "shap": shap,
-        "seguimiento": seguimiento,
     }
 
 
@@ -97,8 +95,7 @@ def inyectar_datos(plantilla: str, datos: dict) -> str:
 
 
 def generar_visualizacion(scored: pd.DataFrame | None = None, salida: Path = cfg.DASHBOARD / "index.html",
-                          carpeta_resultados: Path = cfg.RESULTADOS,
-                          ruta_seguimiento: Path = cfg.SEGUIMIENTO / "tareas.json") -> dict:
+                          carpeta_resultados: Path = cfg.RESULTADOS) -> dict:
     """Proceso `visualizar`: genera dashboard/index.html y el JSON de indicadores."""
     if scored is None:
         if not cfg.CSV_SCORED.is_file():
@@ -118,8 +115,7 @@ def generar_visualizacion(scored: pd.DataFrame | None = None, salida: Path = cfg
     datos = construir_datos(
         scored, umbral=seleccion["umbral_decision"] if seleccion else None, modelo=modelo,
         regional=evaluacion["regional"] if evaluacion else None,
-        shap=shap["importancia_global"][:8] if shap else None,
-        seguimiento=cargar_seguimiento(ruta_seguimiento) if Path(ruta_seguimiento).is_file() else None)
+        shap=shap["importancia_global"][:8] if shap else None)
 
     html = inyectar_datos(PLANTILLA.read_text(encoding="utf-8"), datos)
     salida = Path(salida)
