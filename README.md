@@ -1,7 +1,7 @@
 # RetailNova — Predicción de abandono de clientes
 
 SCY1102 Gestión de Proyectos de Datos · Sección 001D · DuocUC
-Equipo: Luis Hurtubia, Rafael Pacheco, Sebastián Curi, Sebastián Gómez.
+Equipo: Luis Hurtubia, Rafael Pacheco, Sebastián Gómez.
 
 Caso 1: RetailNova pierde ~24 % de sus clientes frecuentes. Este repositorio genera datos sintéticos, los limpia, entrena un modelo de clasificación, audita su equidad regional, lo explica (SHAP) y produce un **dashboard HTML autocontenido** desde código.
 

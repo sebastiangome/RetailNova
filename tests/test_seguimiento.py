@@ -8,7 +8,8 @@ from src.seguimiento import cargar_seguimiento
 def test_resumen_real():
     doc = cargar_seguimiento()
     assert doc["resumen"]["total"] == 11
-    assert doc["resumen"]["completadas"] == 10
+    assert doc["resumen"]["completadas"] == 11
+    assert doc["resumen"]["avance_pct"] == 100.0
     assert doc["resumen"]["desviaciones"] == 3
 
 
